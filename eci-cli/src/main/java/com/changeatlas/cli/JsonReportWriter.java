@@ -3,6 +3,7 @@ package com.changeatlas.cli;
 import com.changeatlas.core.model.ImpactReport;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
 import java.nio.file.*;
 
@@ -12,7 +13,8 @@ import java.nio.file.*;
 public class JsonReportWriter {
 
   private final ObjectMapper om = new ObjectMapper()
-      .enable(SerializationFeature.INDENT_OUTPUT);
+      .enable(SerializationFeature.INDENT_OUTPUT)
+      .registerModule(new JavaTimeModule());
 
   public String write(ImpactReport report) throws IOException {
     return om.writeValueAsString(report);

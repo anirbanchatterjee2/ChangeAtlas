@@ -59,8 +59,9 @@ public class ChangeAnalyzer {
     List<String> recommendedValidation = new ArrayList<>();
 
     for (String owner : ownerServices) {
-      // Outgoing: what this service depends on
+      // Outgoing: what this service depends on (exclude containment edges)
       for (Edge edge : graph.findOutgoingEdges(owner, environment)) {
+        if (edge.relationship() == EdgeRelationship.CONTAINS) continue;
         directDependencies.add(findingFromEdge(edge, changeType, environment));
       }
       // Incoming: who depends on this service (downstream consumers)
@@ -102,11 +103,15 @@ public class ChangeAnalyzer {
     // 5. Overall status
     OverallStatus status = computeStatus(directDependencies, downstreamImpact, coverage);
 
+    Set<String> downstreamRepos = downstreamImpact.stream()
+        .map(f -> f.targetEntityId().contains("::") ? f.targetEntityId().split("::")[0] : f.targetEntityId())
+        .collect(Collectors.toSet());
+
     return new ImpactReport(
         reportId, repository, baseCommit, headCommit, Instant.now(),
         changeSummary, changeType, changedFiles, changedSymbols,
         directDependencies, downstreamImpact, List.of(),
-        directDependencies.size(), ownerServices.size(),
+        downstreamImpact.size(), downstreamRepos.size(),
         CompatibilityVerdict.UNVERIFIED, CompatibilityVerdict.UNVERIFIED,
         CompatibilityVerdict.UNVERIFIED,
         recommendedValidation, evidenceGaps, status, coverage

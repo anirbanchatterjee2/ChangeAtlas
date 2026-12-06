@@ -65,7 +65,7 @@ public class EciCli implements Callable<Integer> {
         System.out.println("\n--- JSON ---\n" + json.write(report));
       }
 
-      ((FlywayGraphStore) graph).close();
+      try { ((FlywayGraphStore) graph).close(); } catch (Exception ignored) {}
       return report.overallStatus() == OverallStatus.BLOCKING ? 1 : 0;
     }
   }
