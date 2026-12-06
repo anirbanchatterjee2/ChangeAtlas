@@ -61,7 +61,7 @@ public class ChangeAnalyzer {
     for (String owner : ownerServices) {
       // Outgoing: what this service depends on
       for (Edge edge : graph.findOutgoingEdges(owner, environment)) {
-        directDependencies.add(findingFromEdge(edge, environment));
+        directDependencies.add(findingFromEdge(edge, changeType, environment));
       }
       // Incoming: who depends on this service (downstream consumers)
       for (Edge edge : graph.findIncomingEdges(owner, environment)) {
@@ -136,7 +136,7 @@ public class ChangeAnalyzer {
     return CompatibilityVerdict.UNVERIFIED;
   }
 
-  private Finding findingFromEdge(Edge edge, String environment) {
+  private Finding findingFromEdge(Edge edge, ChangeType changeType, String environment) {
     if (edge.redacted() != null && edge.redacted()) {
       return new Finding(
           edge.targetEntityId(), "SERVICE", "REDACTED", edge.relationship(),
