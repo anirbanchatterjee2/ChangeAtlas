@@ -31,51 +31,79 @@ public class FlywayGraphStore implements GraphStore {
 
   @Override
   public void upsertEntity(Entity entity) {
-    try (PreparedStatement ps = connection.prepareStatement(
-        "INSERT INTO entities (id,type,name,repository,environment,access_scope,owner) " +
-        "VALUES (?,?,?,?,?,?,?) " +
-        "ON CONFLICT (id) DO UPDATE SET type=EXCLUDED.type,name=EXCLUDED.name," +
-        "repository=EXCLUDED.repository,environment=EXCLUDED.environment," +
-        "access_scope=EXCLUDED.access_scope,owner=EXCLUDED.owner")) {
-      ps.setString(1, entity.id());
-      ps.setString(2, entity.type());
-      ps.setString(3, entity.name());
-      ps.setString(4, entity.repository());
-      ps.setString(5, entity.environment());
-      ps.setString(6, entity.accessScope());
-      ps.setString(7, entity.owner());
-      ps.executeUpdate();
-    } catch (SQLException e) {
-      throw new RuntimeException("Failed to upsert entity " + entity.id(), e);
+    if (exists("entities", entity.id())) {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "UPDATE entities SET type=?,name=?,repository=?,environment=?,access_scope=?,owner=? WHERE id=?")) {
+        ps.setString(1, entity.type());
+        ps.setString(2, entity.name());
+        ps.setString(3, entity.repository());
+        ps.setString(4, entity.environment());
+        ps.setString(5, entity.accessScope());
+        ps.setString(6, entity.owner());
+        ps.setString(7, entity.id());
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to update entity " + entity.id(), e);
+      }
+    } else {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "INSERT INTO entities (id,type,name,repository,environment,access_scope,owner) " +
+          "VALUES (?,?,?,?,?,?,?)")) {
+        ps.setString(1, entity.id());
+        ps.setString(2, entity.type());
+        ps.setString(3, entity.name());
+        ps.setString(4, entity.repository());
+        ps.setString(5, entity.environment());
+        ps.setString(6, entity.accessScope());
+        ps.setString(7, entity.owner());
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to insert entity " + entity.id(), e);
+      }
     }
   }
 
   @Override
   public void upsertEdge(Edge edge) {
-    try (PreparedStatement ps = connection.prepareStatement(
-        "INSERT INTO edges (id,source_entity_id,target_entity_id,relationship,environment," +
-        "commit_sha,certainty,evidence_kinds,last_observed,redacted,redacted_reason) " +
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?) " +
-        "ON CONFLICT (id) DO UPDATE SET source_entity_id=EXCLUDED.source_entity_id," +
-        "target_entity_id=EXCLUDED.target_entity_id,relationship=EXCLUDED.relationship," +
-        "environment=EXCLUDED.environment,commit_sha=EXCLUDED.commit_sha," +
-        "certainty=EXCLUDED.certainty,evidence_kinds=EXCLUDED.evidence_kinds," +
-        "last_observed=EXCLUDED.last_observed,redacted=EXCLUDED.redacted," +
-        "redacted_reason=EXCLUDED.redacted_reason")) {
-      ps.setString(1, edge.id());
-      ps.setString(2, edge.sourceEntityId());
-      ps.setString(3, edge.targetEntityId());
-      ps.setString(4, edge.relationship().name());
-      ps.setString(5, edge.environment());
-      ps.setString(6, edge.commitSha());
-      ps.setString(7, edge.certainty().name());
-      ps.setString(8, toJson(edge.evidenceKinds()));
-      ps.setTimestamp(9, edge.lastObserved() != null ? Timestamp.from(edge.lastObserved()) : null);
-      ps.setBoolean(10, edge.redacted() != null && edge.redacted());
-      ps.setString(11, edge.redactedReason());
-      ps.executeUpdate();
-    } catch (SQLException e) {
-      throw new RuntimeException("Failed to upsert edge " + edge.id(), e);
+    if (exists("edges", edge.id())) {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "UPDATE edges SET source_entity_id=?,target_entity_id=?,relationship=?,environment=?," +
+          "commit_sha=?,certainty=?,evidence_kinds=?,last_observed=?,redacted=?,redacted_reason=? WHERE id=?")) {
+        ps.setString(1, edge.sourceEntityId());
+        ps.setString(2, edge.targetEntityId());
+        ps.setString(3, edge.relationship().name());
+        ps.setString(4, edge.environment());
+        ps.setString(5, edge.commitSha());
+        ps.setString(6, edge.certainty().name());
+        ps.setString(7, toJson(edge.evidenceKinds()));
+        ps.setTimestamp(8, edge.lastObserved() != null ? Timestamp.from(edge.lastObserved()) : null);
+        ps.setBoolean(9, edge.redacted() != null && edge.redacted());
+        ps.setString(10, edge.redactedReason());
+        ps.setString(11, edge.id());
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to update edge " + edge.id(), e);
+      }
+    } else {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "INSERT INTO edges (id,source_entity_id,target_entity_id,relationship,environment," +
+          "commit_sha,certainty,evidence_kinds,last_observed,redacted,redacted_reason) " +
+          "VALUES (?,?,?,?,?,?,?,?,?,?,?)")) {
+        ps.setString(1, edge.id());
+        ps.setString(2, edge.sourceEntityId());
+        ps.setString(3, edge.targetEntityId());
+        ps.setString(4, edge.relationship().name());
+        ps.setString(5, edge.environment());
+        ps.setString(6, edge.commitSha());
+        ps.setString(7, edge.certainty().name());
+        ps.setString(8, toJson(edge.evidenceKinds()));
+        ps.setTimestamp(9, edge.lastObserved() != null ? Timestamp.from(edge.lastObserved()) : null);
+        ps.setBoolean(10, edge.redacted() != null && edge.redacted());
+        ps.setString(11, edge.redactedReason());
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to insert edge " + edge.id(), e);
+      }
     }
   }
 
@@ -105,52 +133,82 @@ public class FlywayGraphStore implements GraphStore {
 
   @Override
   public void upsertSnapshot(Snapshot snapshot) {
-    try (PreparedStatement ps = connection.prepareStatement(
-        "INSERT INTO snapshots (id,repository,commit_sha,environment,indexed_at) " +
-        "VALUES (?,?,?,?,?) ON CONFLICT (id) DO UPDATE SET " +
-        "repository=EXCLUDED.repository,commit_sha=EXCLUDED.commit_sha," +
-        "environment=EXCLUDED.environment,indexed_at=EXCLUDED.indexed_at")) {
-      ps.setString(1, snapshot.id());
-      ps.setString(2, snapshot.repository());
-      ps.setString(3, snapshot.commitSha());
-      ps.setString(4, snapshot.environment());
-      ps.setTimestamp(5, Timestamp.from(snapshot.indexedAt()));
-      ps.executeUpdate();
-    } catch (SQLException e) {
-      throw new RuntimeException("Failed to upsert snapshot " + snapshot.id(), e);
+    if (exists("snapshots", snapshot.id())) {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "UPDATE snapshots SET repository=?,commit_sha=?,environment=?,indexed_at=? WHERE id=?")) {
+        ps.setString(1, snapshot.repository());
+        ps.setString(2, snapshot.commitSha());
+        ps.setString(3, snapshot.environment());
+        ps.setTimestamp(4, Timestamp.from(snapshot.indexedAt()));
+        ps.setString(5, snapshot.id());
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to update snapshot " + snapshot.id(), e);
+      }
+    } else {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "INSERT INTO snapshots (id,repository,commit_sha,environment,indexed_at) " +
+          "VALUES (?,?,?,?,?)")) {
+        ps.setString(1, snapshot.id());
+        ps.setString(2, snapshot.repository());
+        ps.setString(3, snapshot.commitSha());
+        ps.setString(4, snapshot.environment());
+        ps.setTimestamp(5, Timestamp.from(snapshot.indexedAt()));
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to insert snapshot " + snapshot.id(), e);
+      }
     }
   }
 
   @Override
   public void upsertIndexCoverage(IndexCoverage coverage) {
-    try (PreparedStatement ps = connection.prepareStatement(
-        "INSERT INTO index_coverage (id,repository,commit_sha,environment,indexer," +
-        "build_succeeded,symbol_resolution_rate,classes_indexed,methods_indexed,unresolved_config_count) " +
-        "VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT (id) DO UPDATE SET " +
-        "repository=EXCLUDED.repository,commit_sha=EXCLUDED.commit_sha," +
-        "environment=EXCLUDED.environment,indexer=EXCLUDED.indexer," +
-        "build_succeeded=EXCLUDED.build_succeeded," +
-        "symbol_resolution_rate=EXCLUDED.symbol_resolution_rate," +
-        "classes_indexed=EXCLUDED.classes_indexed," +
-        "methods_indexed=EXCLUDED.methods_indexed," +
-        "unresolved_config_count=EXCLUDED.unresolved_config_count")) {
-      ps.setString(1, coverage.id());
-      ps.setString(2, coverage.repository());
-      ps.setString(3, coverage.commitSha());
-      ps.setString(4, coverage.environment());
-      ps.setString(5, coverage.indexer().name());
-      ps.setBoolean(6, coverage.buildSucceeded() != null && coverage.buildSucceeded());
-      if (coverage.symbolResolutionRate() != null) ps.setDouble(7, coverage.symbolResolutionRate());
-      else ps.setNull(7, Types.DOUBLE);
-      if (coverage.classesIndexed() != null) ps.setInt(8, coverage.classesIndexed());
-      else ps.setNull(8, Types.INTEGER);
-      if (coverage.methodsIndexed() != null) ps.setInt(9, coverage.methodsIndexed());
-      else ps.setNull(9, Types.INTEGER);
-      if (coverage.unresolvedConfigCount() != null) ps.setInt(10, coverage.unresolvedConfigCount());
-      else ps.setNull(10, Types.INTEGER);
-      ps.executeUpdate();
-    } catch (SQLException e) {
-      throw new RuntimeException("Failed to upsert index coverage " + coverage.id(), e);
+    if (exists("index_coverage", coverage.id())) {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "UPDATE index_coverage SET repository=?,commit_sha=?,environment=?,indexer=?," +
+          "build_succeeded=?,symbol_resolution_rate=?,classes_indexed=?,methods_indexed=?," +
+          "unresolved_config_count=? WHERE id=?")) {
+        ps.setString(1, coverage.repository());
+        ps.setString(2, coverage.commitSha());
+        ps.setString(3, coverage.environment());
+        ps.setString(4, coverage.indexer().name());
+        ps.setBoolean(5, coverage.buildSucceeded() != null && coverage.buildSucceeded());
+        if (coverage.symbolResolutionRate() != null) ps.setDouble(6, coverage.symbolResolutionRate());
+        else ps.setNull(6, Types.DOUBLE);
+        if (coverage.classesIndexed() != null) ps.setInt(7, coverage.classesIndexed());
+        else ps.setNull(7, Types.INTEGER);
+        if (coverage.methodsIndexed() != null) ps.setInt(8, coverage.methodsIndexed());
+        else ps.setNull(8, Types.INTEGER);
+        if (coverage.unresolvedConfigCount() != null) ps.setInt(9, coverage.unresolvedConfigCount());
+        else ps.setNull(9, Types.INTEGER);
+        ps.setString(10, coverage.id());
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to update index coverage " + coverage.id(), e);
+      }
+    } else {
+      try (PreparedStatement ps = connection.prepareStatement(
+          "INSERT INTO index_coverage (id,repository,commit_sha,environment,indexer," +
+          "build_succeeded,symbol_resolution_rate,classes_indexed,methods_indexed,unresolved_config_count) " +
+          "VALUES (?,?,?,?,?,?,?,?,?,?)")) {
+        ps.setString(1, coverage.id());
+        ps.setString(2, coverage.repository());
+        ps.setString(3, coverage.commitSha());
+        ps.setString(4, coverage.environment());
+        ps.setString(5, coverage.indexer().name());
+        ps.setBoolean(6, coverage.buildSucceeded() != null && coverage.buildSucceeded());
+        if (coverage.symbolResolutionRate() != null) ps.setDouble(7, coverage.symbolResolutionRate());
+        else ps.setNull(7, Types.DOUBLE);
+        if (coverage.classesIndexed() != null) ps.setInt(8, coverage.classesIndexed());
+        else ps.setNull(8, Types.INTEGER);
+        if (coverage.methodsIndexed() != null) ps.setInt(9, coverage.methodsIndexed());
+        else ps.setNull(9, Types.INTEGER);
+        if (coverage.unresolvedConfigCount() != null) ps.setInt(10, coverage.unresolvedConfigCount());
+        else ps.setNull(10, Types.INTEGER);
+        ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException("Failed to insert index coverage " + coverage.id(), e);
+      }
     }
   }
 
@@ -248,6 +306,18 @@ public class FlywayGraphStore implements GraphStore {
   }
 
   /* ---------- helpers ---------- */
+
+  private boolean exists(String table, String id) {
+    try (PreparedStatement ps = connection.prepareStatement(
+        "SELECT 1 FROM " + table + " WHERE id=?")) {
+      ps.setString(1, id);
+      try (ResultSet rs = ps.executeQuery()) {
+        return rs.next();
+      }
+    } catch (SQLException e) {
+      throw new RuntimeException("Failed to check existence in " + table, e);
+    }
+  }
 
   private List<Entity> queryEntities(String sql, List<Object> params) {
     List<Entity> out = new ArrayList<>();
