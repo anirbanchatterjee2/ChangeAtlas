@@ -33,7 +33,7 @@
     <jackson.version>2.17.2</jackson.version>
     <picocli.version>4.6.3</picocli.version>
     <flyway.version>10.10.0</flyway.version>
-    <h2.version>2.3.0</h2.version>
+    <h2.version>1.4.200</h2.version>
     <postgresql.version>42.7.4</postgresql.version>
     <junit.version>5.11.0</junit.version>
   </properties>
