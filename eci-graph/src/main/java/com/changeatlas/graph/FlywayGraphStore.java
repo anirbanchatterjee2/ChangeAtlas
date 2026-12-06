@@ -111,7 +111,7 @@ public class FlywayGraphStore implements GraphStore {
   public void addEdgeEvidence(EdgeEvidence evidence) {
     try (PreparedStatement ps = connection.prepareStatement(
         "INSERT INTO edge_evidence (id,edge_id,evidence_kind,evidence_location,evidence_snippet," +
-        "commit_sha,observed_at,observation_window_start,observation_window_end,source) " +
+        "commit_sha,observed_at,observation_window_start,observation_window_end,source_ref) " +
         "VALUES (?,?,?,?,?,?,?,?,?,?)")) {
       ps.setString(1, evidence.id());
       ps.setString(2, evidence.edgeId());
@@ -272,7 +272,7 @@ public class FlywayGraphStore implements GraphStore {
   public List<EdgeEvidence> getEdgeEvidence(String edgeId) {
     List<String> sql = new ArrayList<>(List.of(
         "SELECT id,edge_id,evidence_kind,evidence_location,evidence_snippet,commit_sha," +
-        "observed_at,observation_window_start,observation_window_end,source FROM edge_evidence " +
+        "observed_at,observation_window_start,observation_window_end,source_ref FROM edge_evidence " +
         "WHERE edge_id=?"));
     List<EdgeEvidence> out = new ArrayList<>();
     try (PreparedStatement ps = connection.prepareStatement(sql.toString())) {
@@ -373,7 +373,7 @@ public class FlywayGraphStore implements GraphStore {
         oa != null ? oa.toInstant() : null,
         ows != null ? ows.toInstant() : null,
         owe != null ? owe.toInstant() : null,
-        rs.getString("source"));
+        rs.getString("source_ref"));
   }
 
   private Snapshot readSnapshot(ResultSet rs) throws SQLException {

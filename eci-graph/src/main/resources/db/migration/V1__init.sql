@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS edge_evidence (
   observed_at TIMESTAMP,
   observation_window_start TIMESTAMP,
   observation_window_end TIMESTAMP,
-  source VARCHAR
+  source_ref VARCHAR
 );
 
 CREATE TABLE IF NOT EXISTS snapshots (
