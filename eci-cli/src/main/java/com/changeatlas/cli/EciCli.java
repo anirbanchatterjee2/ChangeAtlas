@@ -19,9 +19,6 @@ import java.util.concurrent.Callable;
     description = "Enterprise Change Impact Analyzer")
 public class EciCli implements Callable<Integer> {
 
-  @CommandLine.Parameters(index = "0", description = "subcommand: analyze")
-  private String subcommand;
-
   @CommandLine.Command(name = "analyze", description = "Analyze a git change and produce an impact report")
   static class Analyze implements Callable<Integer> {
     @CommandLine.Option(names = {"--base"}, required = true, description = "base commit/branch")
@@ -75,15 +72,14 @@ public class EciCli implements Callable<Integer> {
 
   @Override
   public Integer call() throws Exception {
-    if (subcommand == null) {
-      System.out.println("Usage: eci analyze --base <base> --head <head>");
-      return 1;
-    }
-    return 0;
+    System.out.println("Usage: eci analyze --base <base> --head <head>");
+    return 1;
   }
 
   public static void main(String[] args) throws Exception {
-    int rc = new CommandLine(new EciCli()).execute(args);
+    int rc = new CommandLine(new EciCli())
+        .addSubcommand(new Analyze())
+        .execute(args);
     System.exit(rc);
   }
 

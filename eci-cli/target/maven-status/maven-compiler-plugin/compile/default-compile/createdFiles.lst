@@ -1,0 +1,6 @@
+com\changeatlas\cli\GitDiffReader.class
+com\changeatlas\cli\EciCli.class
+com\changeatlas\cli\EciCli$Analyze.class
+com\changeatlas\cli\MarkdownReportWriter.class
+com\changeatlas\cli\GitDiffReader$GitDiff.class
+com\changeatlas\cli\JsonReportWriter.class
