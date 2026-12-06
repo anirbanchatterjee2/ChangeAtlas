@@ -1,0 +1,6 @@
+com\changeatlas\contracts\binding\ContractBindingService.class
+com\changeatlas\contracts\openapi\SymbolToSchemaBinding.class
+com\changeatlas\contracts\openapi\BindingKind.class
+com\changeatlas\contracts\openapi\OpenApiContract.class
+com\changeatlas\contracts\kafka\KafkaTopicContract.class
+com\changeatlas\contracts\openapi\OpenApiContract$Operation.class

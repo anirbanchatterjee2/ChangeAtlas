@@ -1,0 +1,4 @@
+com\changeatlas\indexer\maven\MavenParent.class
+com\changeatlas\indexer\maven\MavenDependency.class
+com\changeatlas\indexer\maven\MavenIndexer.class
+com\changeatlas\indexer\maven\MavenModel.class

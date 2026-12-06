@@ -1,0 +1,4 @@
+com\changeatlas\config\ConfigSource.class
+com\changeatlas\config\ConfigurationResolver.class
+com\changeatlas\config\ConfigurationResolutionResult.class
+com\changeatlas\config\UnresolvedRef.class
